@@ -1,0 +1,33 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q -o JatakaApp.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle assembleDebug
+        working-directory: JatakaApp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: JatakaApp/app/build/outputs/apk/debug/app-debug.apk
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: 7z x JatakaApp.zip
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install
+        working-directory: JatakaApp/windows
+      - run: npm run dist
+        working-directory: JatakaApp/windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: JatakaApp/windows/dist/*.exe
